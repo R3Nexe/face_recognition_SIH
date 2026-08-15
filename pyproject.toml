@@ -1,0 +1,19 @@
+[project]
+name = "face-detection"
+version = "0.1.0"
+description = "Add your description here"
+readme = "README.md"
+requires-python = ">=3.13"
+dependencies = [
+    "insightface>=1.0.1",
+    "matplotlib>=3.11.1",
+    "numpy>=2.5.2",
+    "onnxruntime>=1.28.0",
+    "opencv-python>=5.0.0.93",
+    "scikit-image>=0.26.0",
+]
+
+[dependency-groups]
+dev = [
+    "pytest>=9.1.1",
+]
