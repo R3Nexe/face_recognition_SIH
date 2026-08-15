@@ -7,3 +7,6 @@ data/
 gallery.json
 demo_gallery.json
 .superpowers/
+android_port/sample_faces/*.jpg
+android_port/sample_faces/*.jpeg
+android_port/sample_faces/*.png
