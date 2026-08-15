@@ -20,7 +20,7 @@ This document describes the three verification stages for the Android port of th
 
 **Prerequisites:**
 - `android_port/models/w600k_mbf.onnx` is copied to your Android project.
-- `android_port/reference/crops/` — aligned 112×112 PNG images from the Python pipeline (see README.md §2 for how the Python owner generates these).
+- `android_port/reference/crops/` — aligned 112×112 PNG images from the Python pipeline (see README.md, "Owner-Side Manual Steps" Step 1, for how the Python owner generates these).
 - `android_port/reference/embeddings.json` — expected 512-d L2-normalized embedding vectors and metadata.
 
 **Setup (Android-side):**
@@ -99,7 +99,7 @@ For each case in `gallery_cases.json`:
 - ONNX model + preprocessing + L2-norm from Stage 1.
 
 **Prerequisites (Python owner-side):**
-- Real calibrated `ANNOUNCE_T` (from `run_calibration.py` on real data; see README.md §2).
+- Real calibrated `ANNOUNCE_T` (from `run_calibration.py` on real data; see README.md, "Owner-Side Manual Steps" Step 2).
 - ~5 reference face photos (can be the same photos used for calibration, or new ones).
 
 **Procedure (joint):**
