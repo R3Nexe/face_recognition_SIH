@@ -46,3 +46,53 @@ def export(embedder: CropEmbedder, images, out_dir: str) -> dict:
     doc = {"model": MODEL, "dim": DIM, "tolerance_cos": TOLERANCE_COS, "items": items}
     (out / "embeddings.json").write_text(json.dumps(doc, indent=2))
     return doc
+
+
+import argparse
+
+
+def load_images(images_dir: str):
+    paths = sorted(Path(images_dir).glob("*.jpg")) + sorted(Path(images_dir).glob("*.png"))
+    out = []
+    for p in paths:
+        img = cv2.imread(str(p))
+        if img is not None:
+            out.append((p.stem, img))
+    return out
+
+
+class InsightFaceCropEmbedder:
+    """Real CropEmbedder: SCRFD detect -> largest face -> ArcFace norm_crop ->
+    w600k_mbf recognition model. Alignment matches the Python core exactly."""
+    def __init__(self, model="buffalo_s", det_size=640):
+        from insightface.app import FaceAnalysis
+        self.app = FaceAnalysis(name=model, providers=["CPUExecutionProvider"])
+        self.app.prepare(ctx_id=-1, det_size=(det_size, det_size))
+        self.rec = self.app.models["recognition"]
+
+    def align_crop(self, bgr_image):
+        from insightface.utils import face_align
+        faces = self.app.get(bgr_image)
+        if not faces:
+            return None
+        f = max(faces, key=lambda f: (f.bbox[2] - f.bbox[0]) * (f.bbox[3] - f.bbox[1]))
+        return face_align.norm_crop(bgr_image, landmark=f.kps, image_size=112)
+
+    def embed_crop(self, crop_bgr):
+        feat = self.rec.get_feat(crop_bgr)
+        return np.asarray(feat, dtype=np.float32).flatten()
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("images_dir", help="folder of face .jpg/.png (one face each)")
+    ap.add_argument("--out", default="android_port/reference")
+    args = ap.parse_args()
+    embedder = InsightFaceCropEmbedder()
+    imgs = load_images(args.images_dir)
+    doc = export(embedder, imgs, args.out)
+    print(f"wrote {len(doc['items'])}/{len(imgs)} crops+embeddings to {args.out}")
+
+
+if __name__ == "__main__":
+    main()
