@@ -57,6 +57,19 @@ def calibrate(embeddings, labels, target_far=0.001):
     }
 
 
+def threshold_at_far(impostor, target_far):
+    """Threshold at a given impostor false-accept rate.
+
+    Reuses an already-computed impostor distribution so you can read several
+    operating points off one calibration run -- e.g. a loose ANNOUNCE_T and a
+    much stricter ENROLL_T. Same FAR-first logic as `calibrate`; poisoning a
+    template is irreversible, so enroll just uses a smaller target_far.
+    """
+    thr = float(np.quantile(impostor, 1.0 - target_far))
+    far = float((impostor >= thr).mean())
+    return thr, far
+
+
 def roc(gen, imp, n=400):
     """(far, tpr) curve by sweeping the threshold."""
     lo = min(gen.min(), imp.min())
@@ -67,7 +80,7 @@ def roc(gen, imp, n=400):
     return far, tpr, ts
 
 
-def report(res, out_png=None):
+def report(res, out_png=None, enroll_thr=None):
     gen, imp = res["genuine"], res["impostor"]
     far, tpr, _ = roc(gen, imp)
     auc = float(np.trapezoid(tpr[::-1], far[::-1]))
@@ -85,7 +98,10 @@ def report(res, out_png=None):
         ax[0].hist(imp, bins=60, alpha=.65, label="impostor", density=True)
         ax[0].hist(gen, bins=60, alpha=.65, label="genuine", density=True)
         ax[0].axvline(res["threshold"], color="k", ls="--",
-                      label=f"thr={res['threshold']:.3f}")
+                      label=f"announce={res['threshold']:.3f}")
+        if enroll_thr is not None:
+            ax[0].axvline(enroll_thr, color="crimson", ls=":",
+                          label=f"enroll={enroll_thr:.3f}")
         ax[0].set_xlabel("cosine similarity")
         ax[0].set_title("Score separation")
         ax[0].legend()

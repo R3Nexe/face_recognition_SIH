@@ -20,8 +20,8 @@ import time
 import numpy as np
 from dataclasses import dataclass, field, asdict
 
-ANNOUNCE_T = 0.42   # placeholder -- REPLACE with calibrate.py output
-ENROLL_T = 0.62     # deliberately much stricter
+ANNOUNCE_T = 0.6074  # calibrated: egocentric, 0.1% FAR (preliminary, 5-person set)
+ENROLL_T = 0.6137    # calibrated: egocentric, 0.001% FAR -- at the most-confusable impostor pair
 MAX_EMB = 5         # embeddings kept per person
 
 
