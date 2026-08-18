@@ -65,7 +65,7 @@ threshold to paste into `ANNOUNCE_T` in `gallery.py`.
 ### 3. Demo
 
 ```bash
-python3 demo.py --gallery gallery.json --announce-t 0.42
+python3 demo.py --gallery gallery.json --announce-t 0.6074
 ```
 
 `E` enrols the largest face (prompts for name + verbatim introduction, as

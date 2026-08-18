@@ -137,9 +137,9 @@ math, and fully covered by Stage-2 golden cases (§6).
   A `Person` can hold up to `MAX_EMB` embeddings; when scoring, compute the
   dot product against every stored embedding for that person and keep the
   max: `gallery.py:90-96` (`best[pid] = max over their embeddings`).
-- **Two thresholds**, both currently placeholders (see §5):
-  - `ANNOUNCE_T = 0.42` — the score a match must clear to be reported at all.
-  - `ENROLL_T = 0.62` — the (much stricter) score a match must clear before
+- **Two thresholds**, both calibrated on egocentric data but preliminary (see §5):
+  - `ANNOUNCE_T = 0.6074` — the score a match must clear to be reported at all.
+  - `ENROLL_T = 0.6137` — the (stricter) score a match must clear before
     the *query* embedding itself gets appended to that person's template.
 - **Match states** — the result of matching a query embedding against the
   gallery, exactly one of:
@@ -179,22 +179,24 @@ math, and fully covered by Stage-2 golden cases (§6).
 ## 5. Thresholds
 
 ```
-ANNOUNCE_T = 0.42   # PLACEHOLDER — not yet calibrated on real data
-ENROLL_T   = 0.62   # deliberately much stricter than ANNOUNCE_T
+ANNOUNCE_T = 0.6074   # calibrated: egocentric, 0.1% target FAR (preliminary)
+ENROLL_T   = 0.6137   # calibrated: egocentric, 0.001% target FAR (stricter gate)
 ```
 
-**These are placeholders, not calibrated numbers.** Per root `CLAUDE.md` and
-`UBIQUITOUS-LANGUAGE.md` Part 3 step 6: `ANNOUNCE_T` is meant to be replaced
-by the value `run_calibration.py` prints after running on real `portrait`
-(and ideally `egocentric`) data, at a chosen target FAR (see
-`calibrate.py` — the threshold is set at the `1 − target_far` quantile of the
-*impostor* score distribution). As of this writing that calibration has not
-been run against production data, so `0.42` is not backed by a measured FAR.
-**Do not treat `0.42` as a real safety number when porting** — use it to get
-the port's *logic* working and matching Stage-2 golden cases (§6), but do not
-ship an Android build with this threshold as the final answer.
+**These are calibrated, but preliminary — not final ship values.** They came
+from `run_calibration.py` on an `egocentric` dataset (5 people, 417 genuine /
+1728 impostor pairs), with the threshold set at the `1 − target_far` quantile
+of the *impostor* score distribution (see `calibrate.py`). `ANNOUNCE_T` sits at
+a 0.1% target FAR (achieved 0.116%); `ENROLL_T` at a 100× stricter 0.001%
+target — though with only 1728 impostor pairs, FAR below ~0.06% can't actually
+be resolved, so `ENROLL_T` currently lands **at the most-confusable observed
+impostor pair**, giving only a ~0.006 margin over `ANNOUNCE_T`. That gap will
+widen with more/harder data. **Treat these as a working operating point, not a
+guaranteed safety number** — port the *logic* and match Stage-2 golden cases
+(§6) against them, but re-run calibration as the dataset grows before treating
+either as final.
 
-**Thresholds are alignment-dependent.** A cosine similarity of `0.42` means
+**Thresholds are alignment-dependent.** A cosine similarity of `0.6074` means
 something specific only relative to the alignment pipeline that produced the
 embeddings it was calibrated against. If the Android detector's landmarks
 (§2) differ from SCRFD's — different jaw crop, different eye localization
@@ -202,8 +204,9 @@ precision — the *distribution* of genuine and impostor scores can shift, and
 a threshold calibrated on SCRFD-aligned Python crops may not hold on the
 phone's own alignment. This is exactly why Stage 3 (§6) exists: it is the
 one-time empirical check that the calibrated threshold actually transfers
-before it's trusted in production. Do not ship a final `ANNOUNCE_T` on
-Android without running Stage 3 against the phone's actual detector.
+before it's trusted in production. **Do not ship a final `ANNOUNCE_T` on
+Android without running Stage 3 against the phone's actual detector** — this is
+the joint check to do together on-device before the thresholds are trusted.
 
 ---
 

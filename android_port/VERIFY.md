@@ -62,7 +62,7 @@ This document describes the three verification stages for the Android port of th
 
 For each case in `gallery_cases.json`:
 
-1. **Build the gallery:** instantiate a Gallery with `ANNOUNCE_T = 0.42`, `ENROLL_T = 0.62`, `MAX_EMB = 5`.
+1. **Build the gallery:** instantiate a Gallery with `ANNOUNCE_T = 0.6074`, `ENROLL_T = 0.6137`, `MAX_EMB = 5`.
 2. **Load people:** for each person in the case's `"gallery"` array, add them with their stored embeddings:
    - `gallery.add(pid, name, embeddings[0], approved)`.
    - Append any remaining embeddings to that person's template.
@@ -119,7 +119,7 @@ For each case in `gallery_cases.json`:
      - Expect `sim` well above `ANNOUNCE_T` (e.g., > 0.95 is good; < 0.85 is suspicious).
 
 3. **Interpretation:**
-   - **High agreement** (`cosine > 0.95` for all 5 faces): the Android detector's landmarks are close enough to SCRFD's; the calibrated `ANNOUNCE_T = 0.42` (or whatever was measured) should hold. Safe to ship.
+   - **High agreement** (`cosine > 0.95` for all 5 faces): the Android detector's landmarks are close enough to SCRFD's; the calibrated `ANNOUNCE_T = 0.6074` (or whatever was most recently measured) should hold. Safe to ship.
    - **Low agreement** (`cosine < 0.85` for one or more faces): the Android detector's landmarks differ meaningfully from SCRFD's, changing the alignment enough to shift the embedding distribution. Before shipping, recalibrate `ANNOUNCE_T` on the Android alignment (i.e., collect real data on the phone, run calibration against the phone's own aligned crops, and measure the new FAR). Update `CONTRACT.md §5` and `gallery.py:ANNOUNCE_T` with the new threshold.
 
 **What this proves:**

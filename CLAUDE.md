@@ -26,7 +26,7 @@ uv run drift_sim.py                       # synthetic drift experiment, needs no
 uv run collect.py <name> --condition portrait|egocentric   # webcam capture -> data/<condition>/<name>/*.jpg
 uv run run_calibration.py data/portrait   # embed dataset -> <stem>_roc.png + <stem>_threshold.json
 uv run run_calibration.py data/egocentric --far 0.001
-uv run demo.py --gallery gallery.json --announce-t 0.42     # live recognition loop
+uv run demo.py --gallery gallery.json --announce-t 0.6074   # live recognition loop
 ```
 
 First run of anything that imports `embedder.py` downloads `buffalo_s`
